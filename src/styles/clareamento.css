@@ -1,0 +1,293 @@
+/* Clareamento: a mesma foto em duas camadas; o tom vai só nos dentes (máscara em alfa). */
+.clareamento {
+  min-height: 0;
+  padding-bottom: 96px;
+}
+.clar-intro {
+  margin: 14px 0 0;
+  max-width: 52ch;
+  font-size: 17px;
+  opacity: 0.8;
+}
+.clar-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+  margin-top: 44px;
+}
+
+/* ---- Comparador ---- */
+.comp-quadro {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  border-radius: 28px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #d9c9bd;
+  touch-action: pan-y;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.8),
+    0 24px 50px -24px rgba(15, 43, 42, 0.45);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.comp-camada {
+  position: absolute;
+  inset: 0;
+  isolation: isolate; /* o tom mistura só com a foto da própria camada */
+}
+.comp-camada img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.comp-camada--antes {
+  clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+}
+/* Tom do dente: multiplica (amarela) e depois clareia com branco; ambos só onde a máscara tem alfa. */
+.comp-tom,
+.comp-luz {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask-image: url('/fotos/sorriso-mascara.png');
+  mask-image: url('/fotos/sorriso-mascara.png');
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.comp-tom {
+  background-color: var(--tom-cor);
+  opacity: var(--tom-op);
+  mix-blend-mode: multiply;
+}
+.comp-luz {
+  background-color: #fff;
+  opacity: var(--tom-luz);
+  mix-blend-mode: soft-light;
+}
+.comp-brilho {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 0 var(--pos));
+  pointer-events: none;
+  z-index: 3;
+}
+
+.comp-etiqueta {
+  position: absolute;
+  top: 14px;
+  z-index: 4;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--tinta);
+  background: rgba(255, 255, 255, 0.7);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+.comp-etiqueta--antes {
+  left: 14px;
+}
+.comp-etiqueta--depois {
+  right: 14px;
+}
+
+.comp-linha {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pos);
+  width: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+.comp-linha::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 0 1px rgba(15, 43, 42, 0.12);
+}
+.comp-alca {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  border-radius: 50%;
+  color: var(--tinta);
+  background: rgba(255, 255, 255, 0.55);
+  transition: transform var(--t-rapido) var(--ease);
+}
+/* O input cobre a foto toda e fica invisível: clique, arraste (mouse e toque) e setas funcionam nativamente. */
+.comp-range {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+}
+.comp-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 2px;
+  height: 100%;
+  background: transparent;
+  border: 0;
+}
+.comp-range::-moz-range-thumb {
+  width: 2px;
+  height: 100%;
+  background: transparent;
+  border: 0;
+}
+.comp-quadro:focus-within .comp-alca {
+  outline: 3px solid var(--menta-forte);
+  outline-offset: 3px;
+}
+.comp-quadro:active .comp-alca {
+  transform: scale(0.92);
+}
+.comp-rotulo {
+  display: block;
+  margin-top: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+/* ---- Painel: escala, resumo, CTA ---- */
+.clar-painel {
+  padding: 26px 24px 24px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.62);
+}
+.clar-titulo {
+  font-family: 'Manrope', system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+}
+.clar-escala {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 16px;
+}
+.clar-tom {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 10px 4px 8px;
+  border: 1.5px solid transparent;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.5);
+  color: var(--tinta);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    transform var(--t-rapido) var(--ease),
+    border-color var(--t-rapido) ease,
+    background var(--t-rapido) ease;
+}
+.clar-tom:focus-visible {
+  outline: 3px solid var(--menta-forte);
+  outline-offset: 2px;
+}
+.clar-tom[aria-pressed='true'] {
+  border-color: var(--menta-forte);
+  background: #fff;
+  box-shadow: 0 8px 18px -10px rgba(24, 169, 154, 0.7);
+}
+.clar-tom:active {
+  transform: scale(0.95);
+}
+.clar-amostra {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.6),
+    0 0 0 1px rgba(15, 43, 42, 0.12);
+}
+.clar-nome {
+  font-size: 13px;
+  font-weight: 700;
+}
+.clar-resumo {
+  margin: 18px 0 0;
+  min-height: 3em;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.clar-cta {
+  margin-top: 6px;
+}
+.clar-aviso {
+  margin: 14px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  opacity: 0.75;
+}
+
+@media (hover: hover) {
+  .clar-tom:hover {
+    transform: translateY(-2px);
+  }
+  .comp-quadro:hover .comp-alca {
+    transform: scale(1.06);
+  }
+}
+
+@media (max-width: 899px) {
+  .clar-grade {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 32px;
+  }
+}
+@media (max-width: 699px) {
+  .comp-quadro {
+    border-radius: 22px;
+  }
+  .comp-alca {
+    width: 44px;
+    height: 44px;
+    margin: -22px 0 0 -22px;
+  }
+  .clar-painel {
+    padding: 22px 18px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comp-alca,
+  .clar-tom {
+    transition: none;
+  }
+}
+html[data-tier='estatico'] .comp-alca,
+html[data-tier='estatico'] .clar-tom {
+  transition: none;
+}

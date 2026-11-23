@@ -2,10 +2,10 @@ import Fundo from './components/Fundo';
 import Header from './components/Header';
 import Hero from './sections/Hero';
 import Tratamentos from './sections/Tratamentos';
+import Clareamento from './sections/Clareamento';
 
 // Seções provisórias: as reais entram nas Tarefas 4 a 9 e substituem cada uma destas.
 const SECOES = [
-  ['clareamento', 'gelo', 'Clareamento'],
   ['equipe', 'menta-forte', 'Equipe'],
   ['clinica', 'neutro', 'A clínica'],
   ['duvidas', 'menta', 'Dúvidas'],
@@ -20,6 +20,7 @@ export default function Clinica() {
       <main id="topo">
         <Hero />
         <Tratamentos />
+        <Clareamento />
         {SECOES.map(([id, fundo, titulo]) => (
           <section key={id} id={id} data-fundo={fundo} className="secao">
             <h2>{titulo}</h2>
