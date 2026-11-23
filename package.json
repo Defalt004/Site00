@@ -6,7 +6,9 @@
   "engines": { "node": "22.x" },
   "scripts": {
     "dev": "next dev --webpack --hostname 127.0.0.1",
+    "prebuild": "node scripts/gen-vercel.mjs && node scripts/gen-seo.mjs",
     "build": "next build --webpack",
+    "vercel-config": "node scripts/gen-vercel.mjs",
     "start": "node scripts/serve.mjs",
     "test": "node --test \"tests/*.test.mjs\"",
     "fresh": "powershell -File scripts/fresh.ps1"

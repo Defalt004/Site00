@@ -1,10 +1,10 @@
 import { execFile } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
-import { readFile, readdir, stat } from 'node:fs/promises';
+import { readdir, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildCsp } from '../src/lib/csp.js';
 
 const root = fileURLToPath(new URL('../dist/', import.meta.url));
 const types = {
@@ -38,25 +38,8 @@ async function loadDirectory(folder = '', prefix = '/') {
       if (!(kind in types)) continue;
       const { size } = await stat(path);
       const record = { path, size, kind };
-      if (kind === '.html') {
-        const html = await readFile(path, 'utf8');
-        const scriptHashes = Array.from(html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi))
-          .filter(match => !/\bsrc\s*=/i.test(match[1]) && match[2])
-          .map(match => "'sha256-" + createHash('sha256').update(match[2]).digest('base64') + "'");
-        record.csp = [
-          "default-src 'self'",
-          ["script-src 'self' 'wasm-unsafe-eval'", ...new Set(scriptHashes)].join(' '),
-          "script-src-attr 'none'",
-          "style-src 'self' 'unsafe-inline'",
-          "img-src 'self' data: blob:",
-          "worker-src 'self' blob:",
-          "connect-src 'self' blob: data:",
-          "base-uri 'none'",
-          "object-src 'none'",
-          "frame-ancestors 'none'",
-          "form-action 'none'",
-        ].join('; ');
-      }
+      // Mesma política da produção (vercel.json e nginx.conf), sem exceções locais.
+      if (kind === '.html') record.csp = buildCsp();
       catalog.set(url, record);
       if (entry.name === 'index.html') catalog.set(prefix, record);
     }

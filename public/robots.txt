@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ana-lucas-odontologia.vercel.app/sitemap.xml
