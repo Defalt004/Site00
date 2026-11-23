@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ana-lucas-odontologia.vercel.app/sitemap.xml
+Sitemap: https://dentista-pied.vercel.app/sitemap.xml

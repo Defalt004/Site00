@@ -14,7 +14,7 @@
 - **O plano de assinatura não limita o design:** o que o Nicolas pediu prevalece sobre restrições da Taste Skill (vidro, WebGL e cena em site que não é de tecnologia).
 - **Monograma** no lugar de logotipo; **sem câmera** (nada de `getUserMedia`).
 - **WhatsApp:** número da Alcavo (`5531993326939`) para a demonstração; trocar em `src/config/site.js` quando houver cliente real.
-- **`SITE_URL` provisório** (`https://ana-lucas-odontologia.vercel.app`): confirmar depois do primeiro deploy e recompilar se mudar (og:url, canonical, sitemap, robots).
+- **`SITE_URL`:** `https://dentista-pied.vercel.app` (endereço real, definido em 23/11/2026). Se mudar, recompilar (og:url, canonical, sitemap, robots).
 - Sem `noindex`: o site é demonstração, mas a decisão de indexar ou não é do Nicolas ao publicar.
 
 ## O que falta
