@@ -4,7 +4,10 @@
  * Licença: MIT + Commons Clause (veja LICENSES/react-bits.md). Uso dentro de um site é permitido;
  * não é permitido vender nem redistribuir o componente em si.
  * Alterações: Hugeicons trocado por SVG inline (sem dependência nova); o import do CSS foi para pages/_app.jsx;
- * o contexto WebGL é liberado (WEBGL_lose_context) ao desmontar.
+ * o contexto WebGL é liberado (WEBGL_lose_context) ao desmontar, só se ele existir (guardado em ref; nunca cria um contexto
+ * só para perdê-lo); o ramo de webcam (getUserMedia, <video> da câmera e a prop onWebcamError) foi removido, então o
+ * componente não consegue acessar a câmera (a prop `webcam` é aceita e ignorada); o <video> auxiliar é liberado ao desmontar
+ * (removeAttribute('src') + load()).
  */
 'use client';
 
@@ -570,7 +573,7 @@ const createRenderer = canvas => {
     for (const item of [captureProgram, blurProgram, plateProgram]) gl.deleteProgram(item.program);
   };
 
-  return { upload, renderEnv, renderPlate, dispose };
+  return { gl, upload, renderEnv, renderPlate, dispose };
 };
 
 const ReflectiveCard = ({
@@ -584,8 +587,7 @@ const ReflectiveCard = ({
   children,
   theme = 'dark',
   videoSrc,
-  webcam = false,
-  onWebcamError,
+  webcam: _webcam = false, // aceita e ignorada: sem acesso à câmera
   tint = '#ffffff',
   metalness = 1,
   roughness = 0.3,
@@ -609,9 +611,8 @@ const ReflectiveCard = ({
   const bodyRef = useRef(null);
   const canvasRef = useRef(null);
   const videoRef = useRef(null);
-  const camRef = useRef(null);
+  const glRef = useRef(null);
   const wakeRef = useRef(null);
-  const errorRef = useRef(onWebcamError);
   const [generation, setGeneration] = useState(0);
 
   const palette = theme === 'light' ? 'light' : 'dark';
@@ -634,7 +635,6 @@ const ReflectiveCard = ({
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
-  errorRef.current = onWebcamError;
 
   useEffect(() => {
     wakeRef.current?.();
@@ -653,11 +653,11 @@ const ReflectiveCard = ({
     const body = bodyRef.current;
     const canvas = canvasRef.current;
     const videoElement = videoRef.current;
-    const camElement = camRef.current;
-    if (!root || !body || !canvas || !videoElement || !camElement) return;
+    if (!root || !body || !canvas || !videoElement) return;
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const renderer = createRenderer(canvas);
+    glRef.current = renderer ? renderer.gl : null;
     const x = { p: 0, v: 0, target: 0 };
     const y = { p: 0, v: 0, target: 0 };
     const light = { p: 0, target: 0 };
@@ -673,7 +673,7 @@ const ReflectiveCard = ({
       height: 0,
       mix: 0
     });
-    const sources = { video: makeSource(videoElement), cam: makeSource(camElement) };
+    const sources = { video: makeSource(videoElement), cam: makeSource(document.createElement('video')) }; // fonte inerte: nunca recebe src nem stream
     let presence = 1;
     let presenceStart = 0;
     let slowUntil = 0;
@@ -912,10 +912,8 @@ const ReflectiveCard = ({
     const intersection = new IntersectionObserver(entries => {
       visible = entries.some(entry => entry.isIntersecting);
       if (!reduced) {
-        for (const element of [videoElement, camElement]) {
-          if (visible && (element.currentSrc || element.srcObject)) element.play().catch(() => {});
-          else if (!visible && element.currentSrc && !element.srcObject) element.pause();
-        }
+        if (visible && videoElement.currentSrc) videoElement.play().catch(() => {});
+        else if (!visible && videoElement.currentSrc) videoElement.pause();
       }
       wake();
     });
@@ -929,9 +927,7 @@ const ReflectiveCard = ({
 
     const onMedia = () => wake();
     const mediaEvents = ['loadeddata', 'playing', 'seeked', 'emptied', 'error'];
-    for (const element of [videoElement, camElement]) {
-      for (const type of mediaEvents) element.addEventListener(type, onMedia);
-    }
+    for (const type of mediaEvents) videoElement.addEventListener(type, onMedia);
 
     if (settingsRef.current.intro && !reduced && generation === 0) {
       x.p = 0.62;
@@ -960,18 +956,16 @@ const ReflectiveCard = ({
       root.removeEventListener('pointercancel', onUp);
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);
-      for (const element of [videoElement, camElement]) {
-        for (const type of mediaEvents) element.removeEventListener(type, onMedia);
-      }
+      for (const type of mediaEvents) videoElement.removeEventListener(type, onMedia);
       renderer?.dispose();
     };
   }, [generation]);
 
   useEffect(
     () => () => {
-      const canvas = canvasRef.current;
+      const gl = glRef.current;
+      glRef.current = null;
       try {
-        const gl = canvas && (canvas.getContext('webgl2') || canvas.getContext('webgl'));
         gl?.getExtension('WEBGL_lose_context')?.loseContext();
       } catch {
         /* o contexto já se foi */
@@ -992,41 +986,12 @@ const ReflectiveCard = ({
     video.src = videoSrc;
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) video.play().catch(() => {});
     wakeRef.current?.();
-    return () => video.pause();
-  }, [videoSrc]);
-
-  useEffect(() => {
-    const cam = camRef.current;
-    if (!webcam || !cam) return;
-    const media = navigator.mediaDevices;
-    if (!media || !media.getUserMedia) {
-      errorRef.current?.(new Error('Camera access is not available in this browser.'));
-      return;
-    }
-    let stream = null;
-    let cancelled = false;
-    media
-      .getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false })
-      .then(result => {
-        if (cancelled) {
-          result.getTracks().forEach(track => track.stop());
-          return;
-        }
-        stream = result;
-        cam.srcObject = result;
-        cam.play().catch(() => {});
-        wakeRef.current?.();
-      })
-      .catch(error => {
-        if (!cancelled) errorRef.current?.(error);
-      });
     return () => {
-      cancelled = true;
-      stream?.getTracks().forEach(track => track.stop());
-      cam.srcObject = null;
-      wakeRef.current?.();
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
     };
-  }, [webcam]);
+  }, [videoSrc]);
 
   const corner = Math.max(0, radius);
   const cardStyle = {
@@ -1091,7 +1056,6 @@ const ReflectiveCard = ({
         crossOrigin="anonymous"
         aria-hidden="true"
       />
-      <video ref={camRef} className="reflective-card__media" muted playsInline aria-hidden="true" />
     </div>
   );
 };

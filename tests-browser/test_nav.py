@@ -59,7 +59,7 @@ def test_hash_sem_opacidade(browser):
             """() => { const t = document.querySelector('#equipe h2').getBoundingClientRect().top; return t >= 0 && t < 200; }""",
             timeout=LONGO,
         )
-        # <video> do ReflectiveCard são auxiliares invisíveis por desenho; a entrada do crachá (intro) leva ~1,4 s
+        # <video> do ReflectiveCard são auxiliares invisíveis por desenho
         parciais_js = """() => [...document.querySelectorAll('#equipe, #equipe *')]
                 .filter(e => e.tagName !== 'VIDEO' && parseFloat(getComputedStyle(e).opacity) < 1).map(e => e.tagName + '.' + e.className)"""
         try:
@@ -83,6 +83,17 @@ def test_menu_celular(browser):
     dentro = lambda: page.evaluate("() => !!document.activeElement && !!document.activeElement.closest('header .menu')")
     check("celular: foco entra no menu aberto", dentro())
     # abre de baixo para cima: o painel fica acima da pílula
+    # espera o painel parar (mesma posição em 2 quadros seguidos) antes de medir: antes dava 728 vs 724 em plena transição
+    # (wait_for_function repete o predicado a cada quadro; compara com a posição da chamada anterior)
+    page.wait_for_function(
+        """() => {
+            const p = document.querySelector('.menu-links').getBoundingClientRect();
+            const atual = p.top + ':' + p.bottom;
+            const estavel = window.__menuPos === atual;
+            window.__menuPos = atual;
+            return estavel;
+        }"""
+    )
     caixas = page.evaluate(
         """() => ({ painel: document.querySelector('.menu-links').getBoundingClientRect().bottom,
                     pilula: document.querySelector('.menu-barra').getBoundingClientRect().top })"""

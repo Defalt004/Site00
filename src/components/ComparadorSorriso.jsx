@@ -1,9 +1,9 @@
 import { useId } from 'react';
-import { DEFAULT_ANTES, SHADES, shadeSteps, tintFor } from '../lib/shades';
+import { DEFAULT_ANTES, SHADES, tintFor } from '../lib/shades';
 
 const FOTO = '/fotos/sorriso';
 const SRCSET = [640, 1280, 1920].map((w) => `${FOTO}-${w}.webp ${w}w`).join(', ');
-const SIZES = '(max-width: 699px) 100vw, 640px';
+const SIZES = '(max-width: 899px) 100vw, 60vw';
 
 // Tom aplicado só nos dentes: multiplica pela cor do tom (amarela) e clareia com branco conforme o nível.
 function estiloTom(id) {
@@ -62,4 +62,3 @@ export default function ComparadorSorriso({ valor, onValor, depois, brilhoRef })
   );
 }
 
-export { shadeSteps };

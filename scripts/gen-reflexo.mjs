@@ -1,7 +1,9 @@
 // Gera public/video/reflexo.mp4: luz suave em loop (6 s, sem áudio) para o reflexo do crachá.
 // Usa ffmpeg (geq) com ondas periódicas em T, então o fim emenda no começo. Uso: node scripts/gen-reflexo.mjs
+// Dependência: ffmpeg no PATH (com libx264); ffprobe (do mesmo pacote) é opcional e confere o arquivo gerado.
+// Falha (código 1) se o ffmpeg não existir, se a geração falhar ou se o arquivo passar de 600 KB.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, statSync } from 'node:fs';
 
 mkdirSync('public/video', { recursive: true });
 const D = 6;
@@ -18,4 +20,24 @@ const r = spawnSync(
    '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '30', '-movflags', '+faststart', 'public/video/reflexo.mp4'],
   { stdio: 'inherit' },
 );
-process.exit(r.status ?? 1);
+if (r.error) {
+  console.error(r.error.code === 'ENOENT'
+    ? 'ffmpeg não encontrado no PATH. Instale o ffmpeg (com libx264) e rode de novo.'
+    : `Falha ao executar o ffmpeg: ${r.error.message}`);
+  process.exit(1);
+}
+if (r.status !== 0) {
+  console.error(`ffmpeg terminou com código ${r.status}.`);
+  process.exit(r.status ?? 1);
+}
+const SAIDA = 'public/video/reflexo.mp4';
+const LIMITE = 600 * 1024;
+const bytes = statSync(SAIDA).size;
+console.log(`${SAIDA}: ${(bytes / 1024).toFixed(1)} KB`);
+const p = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration:stream=width,height,codec_name', '-of', 'default=nw=1', SAIDA], { encoding: 'utf8' });
+if (!p.error && p.status === 0) console.log(p.stdout.trim());
+else console.log('ffprobe indisponível: só o tamanho foi conferido.');
+if (bytes > LIMITE) {
+  console.error(`Arquivo grande demais (limite ${LIMITE / 1024} KB).`);
+  process.exit(1);
+}

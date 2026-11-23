@@ -251,7 +251,7 @@
   transform-box: fill-box;
   transform-origin: center;
 }
-html:not([data-tier='estatico']) .mapa-halo {
+html[data-tier='completo'] .mapa-halo {
   animation: mapa-pulso 2.8s ease-in-out infinite;
 }
 @keyframes mapa-pulso {

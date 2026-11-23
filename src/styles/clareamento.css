@@ -163,9 +163,15 @@
   background: transparent;
   border: 0;
 }
-.comp-quadro:focus-within .comp-alca {
+.comp-quadro:has(.comp-range:focus-visible) .comp-alca {
   outline: 3px solid var(--menta-forte);
   outline-offset: 3px;
+}
+@supports not selector(:has(*)) {
+  .comp-quadro:focus-within .comp-alca {
+    outline: 3px solid var(--menta-forte);
+    outline-offset: 3px;
+  }
 }
 .comp-quadro:active .comp-alca {
   transform: scale(0.92);

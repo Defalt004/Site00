@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -P não inclui a pasta do script
 from playwright.sync_api import sync_playwright
-from helpers import ARGS, check, finish, page_at
+from helpers import ARGS, LONGO, check, finish, page_at
 from test_nav import assentou
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -162,6 +162,32 @@ def test_rodape(browser):
     context.close()
 
 
+def test_creditos_completo(browser):
+    """Com o Lenis ativo (?tier=completo), o link 'créditos' do rodapé leva o título para a tela, abaixo do cabeçalho."""
+    context, page, errors = page_at(browser, 1440, "?tier=completo")
+    page.wait_for_function("() => document.documentElement.dataset.tier === 'completo'", timeout=LONGO)
+    page.wait_for_function("() => !!document.querySelector('footer.rodape a[href=\"#creditos\"]')", timeout=LONGO)
+    ir_para(page, "footer.rodape")
+    page.locator("footer.rodape a[href='#creditos']").click(timeout=LONGO)
+    # condição: o título dos créditos está inteiro na janela e parado por 2 quadros seguidos
+    page.wait_for_function(
+        """() => {
+            const w = window.__credAnt; const t = document.querySelector('#creditos-titulo').getBoundingClientRect().top;
+            window.__credAnt = t;
+            return w !== undefined && Math.abs(w - t) < 0.5 && t >= 0 && t < innerHeight;
+        }""",
+        timeout=LONGO,
+    )
+    r = page.evaluate(
+        """() => ({ t: document.querySelector('#creditos-titulo').getBoundingClientRect(),
+                   h: document.querySelector('header.topo').getBoundingClientRect().bottom, vh: innerHeight })"""
+    )
+    check("completo: #creditos aparece na janela ao clicar no link do rodapé", 0 <= r["t"]["top"] and r["t"]["bottom"] <= r["vh"], str(r))
+    check("completo: o título dos créditos não fica sob o cabeçalho", r["t"]["top"] >= r["h"] - 1, str(r))
+    check("sem pageerror", not errors, str(errors))
+    context.close()
+
+
 def test_flutuante(browser):
     context, page, errors = page_at(browser, 390, "?tier=leve")
     page.wait_for_function("() => !!document.querySelector('.whats-flutuante')")
@@ -185,6 +211,7 @@ def test_flutuante(browser):
     ir_para(page, "#equipe")
     page.wait_for_function(VISIVEL, arg=FLUTUANTE)
     check("390px: volta ao sair do contato", True)
+    # window.scrollTo solto de propósito: estes testes rodam em ?tier=leve, sem Lenis (o Lenis só liga no completo)
     page.evaluate("() => window.scrollTo(0, 0)")
     page.wait_for_function(OCULTO, arg=FLUTUANTE)
     check("390px: some de novo no topo (hero)", True)
@@ -257,6 +284,7 @@ if __name__ == "__main__":
         test_contato(browser)
         test_rodape(browser)
         test_flutuante(browser)
+        test_creditos_completo(browser)
         test_ancoras_e_fundo(browser)
         test_brilho_e_estatico(browser)
         browser.close()

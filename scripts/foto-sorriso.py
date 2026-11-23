@@ -1,5 +1,7 @@
 """Gera public/fotos/sorriso*.webp e sorriso-mascara.png a partir da foto original.
 Uso: python -P scripts/foto-sorriso.py <original.jpg> [pasta_overlay]
+Como reproduzir: baixe a foto de https://unsplash.com/photos/X7smMpe1CDE com 2400 px de largura
+(a página tem verificação anti-robô; baixe pelo botão ou pela CDN images.unsplash.com com ?w=2400) e rode o comando acima.
 A máscara = polígono feito à mão em volta dos dentes (coordenadas da foto original, escala 1200 px de
 largura) cruzado com um limiar de cor (dentes: pouco vermelhos; gengiva e lábio: vermelhos) e suavizado.
 Original (Unsplash, Ozkan Guner) fica fora do git."""
@@ -77,4 +79,5 @@ def main():
     print("ok", orig.size)
 
 
-main()
+if __name__ == "__main__":
+    main()

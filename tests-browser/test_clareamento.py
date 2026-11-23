@@ -77,6 +77,9 @@ def test_toque_390(browser):
     check("arrastar com o dedo muda o valor para a direita", valor(page) > 60, str(valor(page)))
     check("arrastar não altera window.scrollX", page.evaluate("() => window.scrollX") == antes_x == 0)
     check("sem rolagem horizontal", page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth"))
+    aviso = page.locator("#clareamento").get_by_text(AVISO, exact=True)
+    aviso.scroll_into_view_if_needed()
+    check("390px: aviso de simulação visível", aviso.count() == 1 and aviso.is_visible())
     check("sem pageerror", not errors, str(errors))
     context.close()
 

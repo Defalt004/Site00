@@ -2,17 +2,18 @@
 
 ## sorriso.webp (comparador de clareamento)
 
-- Autor: Ozkan Guner (@dentistozkanguner), dentista em Turkey
+- Autor: Ozkan Guner (@dentistozkanguner), dentista na Turquia
 - Fonte: https://unsplash.com/photos/X7smMpe1CDE (publicada em 14/09/2022)
 - Licença: Unsplash License (uso gratuito, inclusive comercial, sem exigir atribuição; creditamos por cortesia)
-- Tratamento: recorte 3:2, leve deslocamento frio com toque de menta (`scripts/foto-sorriso.py`). A máscara dos dentes (`sorriso-mascara.png`) é gerada pelo mesmo script.
+- Tratamento: recorte 3:2, leve deslocamento frio com toque de menta e clareamento da luz por gama (0,82), que é uma edição visível (`scripts/foto-sorriso.py`). A máscara dos dentes (`sorriso-mascara.png`) é gerada pelo mesmo script.
+- Como reproduzir: baixe a foto da fonte acima com 2400 px de largura e rode `python -P scripts/foto-sorriso.py <original>`.
 - Observação: demonstração. Num cliente real, a foto de antes e depois precisa de autorização do paciente e seguir as regras do CFO.
 
 ## Galeria "A clínica" (clinica-*.webp)
 
 Fotos reais de banco gratuito, sem rostos, tratadas com o mesmo tom frio e toque de menta por `scripts/tratar-fotos.py` (recorte 3:2, níveis automáticos, equilíbrio de cor parcial, gama clara; WebP em 640, 1280 e 1920 px). Nenhuma imagem gerada por IA. A clínica do site é fictícia: as fotos são ilustrativas e não mostram a clínica real de ninguém.
 
-| Arquivo | Autor | Fonte | Licença | Baixada em |
+| Arquivo | Autor | Fonte | Licença | Tamanho baixado |
 |---|---|---|---|---|
 | clinica-recepcao | Cristian Rojas | https://www.pexels.com/photo/waiting-room-in-a-hospital-8459996/ | Pexels License | 2400x1600 |
 | clinica-consultorio | Tima Miroshnichenko | https://www.pexels.com/photo/a-clinic-with-dental-equipment-5355920/ | Pexels License | 2400x1600 |
