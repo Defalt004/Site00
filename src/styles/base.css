@@ -1,0 +1,199 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--tinta);
+  font-family: var(--font-texto);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-titulo);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+
+h1 {
+  font-size: clamp(38px, 6vw, 64px);
+}
+
+h2 {
+  font-size: clamp(30px, 4.4vw, 46px);
+}
+
+:focus-visible {
+  outline: 2px solid var(--menta-forte);
+  outline-offset: 3px;
+}
+
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Fundo: manchas desfocadas atrás de tudo. O tom muda por seção (data-tom, vindo do data-fundo). */
+.fundo {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--fundo);
+  --mancha-a: #a8efe2;
+  --mancha-b: #cfe9ff;
+  --mancha-c: #ffffff;
+  transition:
+    --mancha-a 1.4s ease,
+    --mancha-b 1.4s ease,
+    --mancha-c 1.4s ease;
+}
+.fundo[data-tom='gelo'] {
+  --mancha-a: #cfe9ff;
+  --mancha-b: #a8efe2;
+  --mancha-c: #ffffff;
+}
+.fundo[data-tom='neutro'] {
+  --mancha-a: #e4f7f3;
+  --mancha-b: #eef6ff;
+  --mancha-c: #ffffff;
+}
+.fundo[data-tom='menta-forte'] {
+  --mancha-a: #86e3d2;
+  --mancha-b: #bfe0ff;
+  --mancha-c: #f1fffb;
+}
+
+.fundo-grupo {
+  position: absolute;
+  inset: -10%;
+}
+.mancha {
+  position: absolute;
+  border-radius: 50%;
+}
+.mancha-1 {
+  width: 62%;
+  height: 66%;
+  left: 40%;
+  top: 0;
+  background: radial-gradient(closest-side, var(--mancha-a), transparent);
+}
+.mancha-2 {
+  width: 54%;
+  height: 58%;
+  left: -6%;
+  top: 44%;
+  background: radial-gradient(closest-side, var(--mancha-b), transparent);
+}
+.mancha-3 {
+  width: 38%;
+  height: 42%;
+  left: 28%;
+  top: 8%;
+  background: radial-gradient(closest-side, var(--mancha-c), transparent);
+}
+
+@keyframes deriva {
+  to {
+    transform: translate3d(4%, -3%, 0) rotate(6deg);
+  }
+}
+/* Deriva só no nível completo; leve e estático ficam parados em gradiente */
+html[data-tier='completo'] .fundo-grupo {
+  animation: deriva 18s ease-in-out infinite alternate;
+}
+
+/* Botões */
+.botao {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 999px;
+  padding: 14px 24px;
+  font: 700 15px/1 var(--font-texto);
+  text-decoration: none;
+  color: var(--tinta);
+  cursor: pointer;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--t-medio) var(--ease),
+    box-shadow var(--t-medio) var(--ease);
+}
+.botao-cheio {
+  background: var(--tinta);
+  color: #fff;
+  box-shadow: 0 10px 24px -12px rgba(15, 43, 42, 0.6);
+}
+.botao-vidro {
+  color: var(--tinta);
+}
+/* Brilho que passa no hover e no toque (:active cobre o toque) */
+.botao::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.7s;
+  pointer-events: none;
+  z-index: 1;
+}
+.botao:hover::before,
+.botao:active::before {
+  transform: translateX(120%);
+}
+.botao:hover {
+  transform: translateY(-2px);
+}
+.botao:active {
+  transform: translateY(0) scale(0.97);
+  transition-duration: var(--t-rapido);
+}
+.botao > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Seções provisórias (as seções reais entram nas tarefas seguintes) */
+.secao {
+  min-height: 80vh;
+  padding: 120px 20px 48px;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.secao:last-of-type {
+  min-height: 100vh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .botao,
+  .botao::before {
+    transition: none;
+  }
+  .fundo {
+    transition: none;
+  }
+}

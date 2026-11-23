@@ -1,0 +1,60 @@
+@font-face {
+  font-family: 'Fraunces';
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/Fraunces-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Manrope';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/Manrope-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Manrope';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/Manrope-700.woff2') format('woff2');
+}
+
+/* Cor das manchas do fundo: registrada para a troca de tom entre seções ser suave. */
+@property --mancha-a {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #a8efe2;
+}
+@property --mancha-b {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #cfe9ff;
+}
+@property --mancha-c {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffffff;
+}
+
+:root {
+  /* Paleta "Menta e gelo" (direção A aprovada) */
+  --fundo: #f6fbfa;
+  --menta: #a8efe2;
+  --gelo: #cfe9ff;
+  --menta-forte: #18a99a;
+  --tinta: #0f2b2a;
+  --azul: #3b8df0;
+  --ambar: #f4a640;
+  --lilas: #7d68f0;
+
+  --font-titulo: 'Fraunces', Georgia, serif;
+  --font-texto: 'Manrope', system-ui, sans-serif;
+
+  /* Movimento: rápido e com saída suave */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t-rapido: 180ms;
+  --t-medio: 280ms;
+
+  --menu-h: 64px;
+}

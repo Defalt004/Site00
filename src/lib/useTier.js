@@ -1,3 +1,6 @@
+import { useEffect, useState } from 'react';
+import { pickTier } from './tier.js';
+
 export const TIERS = ['completo', 'leve', 'estatico'];
 
 function matchesMedia(query) {
@@ -36,4 +39,25 @@ export function forcedTier() {
   if (typeof window === 'undefined') return null;
   const value = new URLSearchParams(window.location.search).get('tier');
   return TIERS.includes(value) ? value : null;
+}
+
+// ---- Hook ----
+let cached = null;
+
+export function resolveTier() {
+  if (!cached) cached = forcedTier() ?? pickTier(detectEnv());
+  return cached;
+}
+
+// Nível de movimento: 'completo' | 'leve' | 'estatico'. No servidor e na primeira pintura devolve
+// 'leve' (vidro em CSS, sem movimento), para o HTML estático bater com a hidratação; o nível real
+// entra logo depois e também vai para document.documentElement.dataset.tier.
+export function useTier() {
+  const [tier, setTier] = useState('leve');
+  useEffect(() => {
+    const real = resolveTier();
+    document.documentElement.dataset.tier = real;
+    setTier(real);
+  }, []);
+  return tier;
 }
