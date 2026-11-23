@@ -43,6 +43,10 @@ def test_niveis(browser):
             if tier == "completo" and largura == 1440:
                 lenis = page.evaluate("() => document.documentElement.classList.contains('lenis')")
                 check("completo 1440px: Lenis ativo (sem movimento reduzido)", lenis)
+            if tier == "completo" and largura == 390:
+                toque = page.evaluate("() => matchMedia('(pointer: coarse)').matches")
+                lenis = page.evaluate("() => document.documentElement.classList.contains('lenis')")
+                check(f"completo 390px: toque ({toque}) usa rolagem nativa, Lenis não criado (LENIS_NO_TOQUE=false)", toque and not lenis)
             if tier != "completo":
                 lenis = page.evaluate("() => document.documentElement.classList.contains('lenis')")
                 check(f"{tier} {largura}px: sem Lenis", not lenis)

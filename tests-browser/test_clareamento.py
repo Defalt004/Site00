@@ -84,6 +84,34 @@ def test_toque_390(browser):
     context.close()
 
 
+def arrasta_toque(context, page, x0, x1, y):
+    cdp = context.new_cdp_session(page)
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x0, "y": y}]})
+    for i in range(1, 9):
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x0 + (x1 - x0) * i / 8, "y": y}]})
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+
+
+def test_toque_alca_e_fora(browser):
+    # Início do arraste na alça e a 20 px do centro dela (o polegar do input tem 44 px).
+    for nome, deslocamento in (("na alça", 0), ("a 20 px da alça", 20), ("a 20 px da alça, à esquerda", -20)):
+        context, page, errors = abre(browser, 390, "?tier=leve")
+        alca = page.locator("#clareamento .comp-alca").bounding_box()
+        centro = alca["x"] + alca["width"] / 2
+        y = alca["y"] + alca["height"] / 2
+        quadro = page.locator("#clareamento .comp-quadro").bounding_box()
+        fim = quadro["x"] + quadro["width"] * 0.85
+        arrasta_toque(context, page, centro + deslocamento, fim, y)
+        page.wait_for_function("() => Number(document.querySelector('#clareamento input[type=range]').value) !== 50")
+        check(f"toque {nome}: arrastar para a direita muda o valor ({valor(page)})", valor(page) > 60)
+        check(f"toque {nome}: window.scrollX continua 0", page.evaluate("() => window.scrollX") == 0)
+        css = open(os.path.join(os.path.dirname(__file__), "..", "src", "styles", "clareamento.css"), encoding="utf-8").read()
+        larguras = re.findall(r"comp-range::-(?:webkit-slider|moz-range)-thumb \{[^}]*?width: (\d+)px", css)
+        check(f"polegar do input com 44 px (webkit e moz) {larguras}", larguras == ["44", "44"])
+        check(f"toque {nome}: sem pageerror", not errors, str(errors))
+        context.close()
+
+
 def test_escala_e_tom(browser):
     for tier in ("leve", "estatico"):
         context, page, errors = abre(browser, 1440, f"?tier={tier}")
@@ -146,6 +174,7 @@ if __name__ == "__main__":
         browser = p.chromium.launch(args=ARGS)
         test_divisor_e_teclado(browser)
         test_toque_390(browser)
+        test_toque_alca_e_fora(browser)
         test_escala_e_tom(browser)
         test_cta_e_aviso(browser)
         test_foto_e_mascara(browser)

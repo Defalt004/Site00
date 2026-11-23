@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { clinica, tratamentos, equipe, diferenciais, duvidas } from '../src/content.js';
 
 const PALETA = ['#3B8DF0', '#F4A640', '#7D68F0', '#18A99A', '#A8EFE2', '#CFE9FF'];
@@ -47,4 +48,13 @@ test('endereço sem número; dígitos só em horários e CRO', () => {
   assert.ok(!/\d/.test(semHorarioNemCro), 'dígito fora de horários/CRO');
   assert.ok(Array.isArray(clinica.horarios) && clinica.horarios.every(h => typeof h === 'string'));
   for (const e of equipe) assert.match(e.cro, /^CRO-MG 0+/);
+});
+
+test('tratamentos: todo icone existe em NOMES_ICONES (src/components/icones.jsx)', () => {
+  // o arquivo é JSX (o Node não importa); as chaves de TRACOS são os nomes dos ícones
+  const fonte = readFileSync(new URL('../src/components/icones.jsx', import.meta.url), 'utf8');
+  const bloco = fonte.slice(fonte.indexOf('const TRACOS = {'), fonte.indexOf('export function Icone'));
+  const nomes = [...bloco.matchAll(/^\s{2}([a-z]+): '/gm)].map(m => m[1]);
+  assert.ok(nomes.length >= 8, `achou ${nomes.length} ícones`);
+  for (const t of tratamentos) assert.ok(nomes.includes(t.icone), `${t.id}: ícone "${t.icone}" não existe`);
 });

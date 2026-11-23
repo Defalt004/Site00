@@ -1,13 +1,14 @@
 /*
  * Rolagem da página (adaptado do Site05/Site04). Só o Lenis, sem GSAP.
- * Para mover a página por código use sempre `scrollTo`/`scrollToImmediate`: o Lenis guarda a
+ * Para mover a página por código use sempre `scrollTo`: o Lenis guarda a
  * posição própria e reaplicaria a antiga por cima de um window.scrollTo solto.
  */
 import Lenis from 'lenis';
 
 // INTERRUPTOR ÚNICO do toque. true: o Lenis também roda em aparelhos de toque (syncTouch).
-// false: no toque a página usa rolagem nativa. A Tarefa 10 mede no iPhone e decide.
-export const LENIS_NO_TOQUE = true;
+// false: no toque a página usa rolagem nativa (decisão atual: a rolagem nativa do iOS já é fluida;
+// o teste do Nicolas no iPhone pode reverter).
+export const LENIS_NO_TOQUE = false;
 
 export const reduceMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -16,12 +17,17 @@ let activeLenis = null;
 
 export const isTouch = () => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
 
-// Move a rolagem na hora (âncora, tecla End, recarregar).
-export function scrollToImmediate(y) {
-  if (activeLenis) {
-    activeLenis.resize();
-    activeLenis.scrollTo(y, { immediate: true, force: true });
-  } else window.scrollTo(0, y);
+// Trava a rolagem da página (diálogo aberto): overflow hidden no html e pausa do Lenis, se houver.
+// Devolve a função que destrava.
+export function lockScroll() {
+  const html = document.documentElement;
+  const anterior = html.style.overflow;
+  html.style.overflow = 'hidden';
+  if (activeLenis) activeLenis.stop();
+  return () => {
+    html.style.overflow = anterior;
+    if (activeLenis) activeLenis.start();
+  };
 }
 
 // Rola até um elemento (ou posição). Suave, exceto com movimento reduzido ou nível estático.

@@ -49,7 +49,7 @@ function IconesCss({ itens, medidas }) {
           aria-label={item.label}
           onClick={item.onClick}
         >
-          <span className="glass-icon-plate glass-icon-plate--tilt" style={{ background: item.color }} />
+          <span className="glass-icon-plate glass-icon-plate--tilt" style={{ backgroundColor: item.base, backgroundImage: item.color }} />
           <span className="glass-icon-glass">
             <span className="glass-icon-brilho" />
           </span>
@@ -133,6 +133,7 @@ export default function Tratamentos() {
     label: t.nome,
     icon: <Icone nome={t.icone} />,
     color: gradiente(t.cor),
+    base: t.cor, // cor sólida de reserva (Safari anterior ao 16.2 não entende color-mix)
     className: `ico-${t.id}`,
     onClick: () => abrir(t.id),
   }));

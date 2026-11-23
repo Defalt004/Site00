@@ -142,15 +142,168 @@ def test_cartao_aberto_desmonta_gl(browser):
     context.close()
 
 
+def espera_quadros(page):
+    page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+
+
+def abre_cartao(page, indice=3):
+    gatilho = page.locator(ICONE).nth(indice)
+    gatilho.scroll_into_view_if_needed()
+    gatilho.click()
+    page.locator("#tratamentos [role=dialog]").wait_for(state="visible")
+    page.wait_for_function("() => document.querySelector('#tratamentos [role=dialog]').contains(document.activeElement)")
+
+
+def test_cartao_modal(browser):
+    context, page, errors = page_at(browser, 1440, "?tier=leve")
+    aguarda_icones(page)
+    abre_cartao(page)
+    estado = page.evaluate(
+        """() => {
+          const d = document.querySelector('#tratamentos [role=dialog]');
+          return {
+            dialogoInerte: !!d.closest('[inert]'),
+            header: !!document.querySelector('header.topo').closest('[inert]'),
+            grade: !!document.querySelector('#tratamentos .trat-grade').closest('[inert]'),
+            titulo: !!document.querySelector('#tratamentos h2').closest('[inert]'),
+            outraSecao: !!document.querySelector('#clareamento').closest('[inert]'),
+            footer: !!document.querySelector('footer').closest('[inert]'),
+            overflow: document.documentElement.style.overflow,
+          };
+        }"""
+    )
+    check("cartão aberto: o cartão não é inerte", not estado["dialogoInerte"], str(estado))
+    check("cartão aberto: header, título, grade, outra seção e rodapé ficam inertes",
+          all(estado[k] for k in ("header", "grade", "titulo", "outraSecao", "footer")), str(estado))
+    check("cartão aberto: html com overflow hidden (rolagem travada)", estado["overflow"] == "hidden", estado["overflow"])
+
+    # Tab e Shift+Tab dão a volta dentro do cartão
+    foco = "() => document.activeElement.textContent.trim() + '|' + document.activeElement.tagName"
+    primeiro = page.evaluate(foco)
+    page.keyboard.press("Tab")
+    segundo = page.evaluate(foco)
+    page.keyboard.press("Tab")
+    check(f"Tab do último volta ao primeiro ({primeiro} -> {segundo})", page.evaluate(foco) == primeiro and segundo != primeiro)
+    page.keyboard.press("Shift+Tab")
+    check("Shift+Tab do primeiro vai ao último", page.evaluate(foco) == segundo)
+    # foco perdido (no body): o Tab traz o foco de volta ao cartão
+    dentro = "() => document.querySelector('#tratamentos [role=dialog]').contains(document.activeElement)"
+    page.evaluate("() => document.activeElement.blur()")
+    page.keyboard.press("Tab")
+    check("foco no body: Tab volta para dentro do cartão", page.evaluate(dentro))
+    page.evaluate("() => document.activeElement.blur()")
+    page.keyboard.press("Shift+Tab")
+    check("foco no body: Shift+Tab volta para dentro do cartão", page.evaluate(dentro))
+
+    # a roda do mouse sobre o fundo escurecido não rola a página
+    y0 = page.evaluate("() => window.scrollY")
+    page.mouse.move(40, 450)
+    page.mouse.wheel(0, 700)
+    espera_quadros(page)
+    espera_quadros(page)
+    y1 = page.evaluate("() => window.scrollY")
+    check(f"roda sobre o fundo não rola a página ({y0} -> {y1})", y1 == y0)
+
+    # clicar no fundo fecha, devolve o foco ao ícone, destrava e remove o inert
+    page.mouse.click(40, 450)
+    page.wait_for_function("() => document.querySelectorAll('#tratamentos [role=dialog]').length === 0")
+    depois = page.evaluate(
+        """() => ({
+          inertes: document.querySelectorAll('[inert]').length,
+          overflow: document.documentElement.style.overflow,
+          foco: document.activeElement === document.querySelectorAll('#tratamentos [data-glass-icon]')[3],
+        })"""
+    )
+    check("fundo clicado fecha: foco volta ao ícone", depois["foco"], str(depois))
+    check("fundo clicado fecha: nenhum [inert] sobra", depois["inertes"] == 0, str(depois))
+    check("fundo clicado fecha: rolagem destravada", depois["overflow"] == "", str(depois))
+    page.evaluate("() => window.scrollTo(0, window.scrollY + 300)")
+    page.wait_for_function("(y) => window.scrollY > y", arg=y0)
+    check("depois de fechar a página rola de novo", True)
+    check("sem pageerror", not errors, str(errors))
+    context.close()
+
+
+def test_cartao_modal_celular(browser):
+    context, page, errors = page_at(browser, 390, "?tier=leve")
+    aguarda_icones(page)
+    abre_cartao(page, 5)
+    check("390px: header e grade inertes com o cartão aberto", page.evaluate(
+        "() => !!document.querySelector('header.topo').closest('[inert]') && !!document.querySelector('#tratamentos .trat-grade').closest('[inert]')"))
+    page.locator("#tratamentos [role=dialog]").get_by_role("button", name="Fechar").click()
+    page.wait_for_function("() => document.querySelectorAll('#tratamentos [role=dialog]').length === 0")
+    check("390px: Fechar remove o inert e destrava", page.evaluate("() => document.querySelectorAll('[inert]').length === 0 && document.documentElement.style.overflow === ''"))
+    check("sem pageerror", not errors, str(errors))
+    context.close()
+
+
+JS_MEDIDAS = """() => {
+  const g = document.querySelector('#tratamentos .glass-icons');
+  const cs = getComputedStyle(g);
+  const caixas = [...document.querySelectorAll('#tratamentos [data-glass-icon]')].map(e => e.getBoundingClientRect());
+  const c = document.querySelector('#tratamentos canvas');
+  const r = c && c.getBoundingClientRect();
+  return {
+    tamanho: cs.getPropertyValue('--glass-icons-size').trim(),
+    colunas: cs.getPropertyValue('--glass-icons-columns').trim(),
+    visiveis: caixas.filter(b => b.width > 0 && b.height > 0 && b.right <= innerWidth + 1 && b.left >= -1).length,
+    larguras: [...new Set(caixas.map(b => Math.round(b.width)))],
+    grade: g.getBoundingClientRect().width,
+    canvas: r ? [Math.round(r.width), Math.round(r.height)] : null,
+    barra: document.documentElement.scrollWidth - innerWidth,
+  };
+}"""
+
+
+def test_redimensiona_leve(browser):
+    context, page, errors = page_at(browser, 1440, "?tier=leve")
+    aguarda_icones(page)
+    page.locator("#tratamentos").scroll_into_view_if_needed()
+    for largura, tamanho, colunas in ((1440, "96px", "4"), (390, "88px", "2"), (699, "88px", "2"), (700, "96px", "4"), (1440, "96px", "4")):
+        page.set_viewport_size({"width": largura, "height": 900})
+        page.wait_for_function("(t) => getComputedStyle(document.querySelector('#tratamentos .glass-icons')).getPropertyValue('--glass-icons-size').trim() === t", arg=tamanho)
+        m = page.evaluate(JS_MEDIDAS)
+        check(f"leve {largura}px: 8 ícones visíveis, tamanho {tamanho}, {colunas} colunas",
+              m["visiveis"] == 8 and m["tamanho"] == tamanho and m["colunas"] == colunas and m["larguras"] == [int(tamanho[:-2])], str(m))
+        check(f"leve {largura}px: sem rolagem horizontal", m["barra"] <= 0, str(m["barra"]))
+    check("sem pageerror", not errors, str(errors))
+    context.close()
+
+
+def test_redimensiona_completo(browser):
+    context, page, errors = page_at(browser, 1440, "?tier=completo")
+    page.wait_for_function("() => document.documentElement.dataset.tier === 'completo'", timeout=LONGO)
+    page.evaluate("() => document.getElementById('tratamentos').scrollIntoView()")
+    page.wait_for_function("() => document.querySelectorAll('#tratamentos canvas').length === 1", timeout=LONGO)
+    aguarda_icones(page, timeout=LONGO)
+    for largura, tamanho in ((1440, 96), (390, 88), (1440, 96)):
+        page.set_viewport_size({"width": largura, "height": 900})
+        page.wait_for_function(
+            """(t) => { const c = document.querySelector('#tratamentos canvas'); const g = document.querySelector('#tratamentos .glass-icons');
+              const e = document.querySelector('#tratamentos [data-glass-icon]');
+              return c && g && e && Math.round(e.getBoundingClientRect().width) === t && c.getBoundingClientRect().width >= g.getBoundingClientRect().width && c.getBoundingClientRect().width <= g.getBoundingClientRect().width + 200 && c.width === Math.round(c.getBoundingClientRect().width); }""",
+            arg=tamanho, timeout=LONGO)
+        m = page.evaluate(JS_MEDIDAS)
+        check(f"completo {largura}px: 8 ícones visíveis com {tamanho}px e o canvas acompanha a grade ({m['canvas']} x grade {m['grade']:.0f})",
+              m["visiveis"] == 8 and m["larguras"] == [tamanho] and m["canvas"] is not None and m["grade"] <= m["canvas"][0] <= m["grade"] + 200 and m["canvas"][0] <= largura, str(m))
+        check(f"completo {largura}px: sem rolagem horizontal", m["barra"] <= 0, str(m["barra"]))
+    check("sem pageerror", not errors, str(errors))
+    context.close()
+
+
 if __name__ == "__main__":
     with sync_playwright() as p:
         browser = p.chromium.launch(args=ARGS)
         test_icones_e_nomes(browser)
         test_cartao(browser)
         test_teclado(browser)
+        test_cartao_modal(browser)
+        test_cartao_modal_celular(browser)
+        test_redimensiona_leve(browser)
         test_leve_sem_canvas(browser)
         test_ancora(browser)
         test_completo_carrega_e_descarrega(browser)
         test_cartao_aberto_desmonta_gl(browser)
+        test_redimensiona_completo(browser)
         browser.close()
     finish()

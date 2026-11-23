@@ -2,13 +2,38 @@ import { useEffect, useRef } from 'react';
 import { contactHref } from '../lib/whatsapp';
 import Botao from './Botao';
 import { Icone } from './icones';
+import { lockScroll } from '../lib/motion';
 
 const FOCAVEIS = 'a[href], button:not([disabled])';
+
+// Põe `inert` em tudo que não é o cartão (os irmãos de cada ancestral, até o body). Devolve a limpeza.
+function isolar(cena) {
+  const marcados = [];
+  for (let no = cena; no && no !== document.body; no = no.parentElement) {
+    for (const irmao of no.parentElement.children) {
+      if (irmao === no || irmao.hasAttribute('inert')) continue;
+      irmao.setAttribute('inert', '');
+      marcados.push(irmao);
+    }
+  }
+  return () => marcados.forEach((n) => n.removeAttribute('inert'));
+}
 
 // Cartão de vidro do tratamento. Abre por clique ou Enter no ícone, fecha com Esc, no botão
 // Fechar ou fora do cartão. O foco entra no cartão e volta ao ícone quem controla é `aoFechar`.
 export default function TratamentoCard({ item, aoFechar }) {
   const ref = useRef(null);
+  const cenaRef = useRef(null);
+
+  // Enquanto aberto: o resto da página fica inerte e a rolagem de trás travada. Restaura ao fechar e ao desmontar.
+  useEffect(() => {
+    const solta = cenaRef.current ? isolar(cenaRef.current) : () => {};
+    const destrava = lockScroll();
+    return () => {
+      solta();
+      destrava();
+    };
+  }, []);
 
   useEffect(() => {
     ref.current?.querySelector('a[href]')?.focus();
@@ -23,7 +48,11 @@ export default function TratamentoCard({ item, aoFechar }) {
       const itens = [...ref.current.querySelectorAll(FOCAVEIS)];
       const primeiro = itens[0];
       const ultimo = itens[itens.length - 1];
-      if (e.shiftKey && document.activeElement === primeiro) {
+      if (!ref.current.contains(document.activeElement)) {
+        // foco no body ou fora do cartão: volta para dentro
+        e.preventDefault();
+        (e.shiftKey ? ultimo : primeiro).focus();
+      } else if (e.shiftKey && document.activeElement === primeiro) {
         e.preventDefault();
         ultimo.focus();
       } else if (!e.shiftKey && document.activeElement === ultimo) {
@@ -36,7 +65,7 @@ export default function TratamentoCard({ item, aoFechar }) {
   }, [aoFechar]);
 
   return (
-    <div className="trat-cena" onClick={aoFechar} data-lenis-prevent="">
+    <div ref={cenaRef} className="trat-cena" onClick={aoFechar} data-lenis-prevent="">
       <div
         ref={ref}
         className="trat-cartao vidro"

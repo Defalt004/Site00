@@ -29,7 +29,7 @@ export default function Duvidas() {
                   <span className="du-sinal" aria-hidden="true" />
                 </button>
               </h3>
-              <div className="du-painel" id={`du-p${i}`} role="region" aria-labelledby={`du-b${i}`}>
+              <div className="du-painel" id={`du-p${i}`} role={aberto ? 'region' : undefined} aria-labelledby={`du-b${i}`}>
                 <div className="du-miolo">
                   <p>{d.resposta}</p>
                 </div>

@@ -37,4 +37,4 @@ Abra `http://127.0.0.1:8090` (ou o IP do PC na rede local, no celular). A imagem
 - **Fotografias:** origem, autor e licença de cada uma em `public/fotos/CREDITOS.md`.
 - Fontes Fraunces e Manrope em `public/fonts/`.
 
-Mais contexto: `CLAUDE.md` (regras) e `CONTINUIDADE.md` (estado e pendências).
+Mais contexto: `AGENTS.md` (regras) e `CONTINUIDADE.md` (estado e pendências).

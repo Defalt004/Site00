@@ -133,12 +133,15 @@
   background: rgba(255, 255, 255, 0.55);
   transition: transform var(--t-rapido) var(--ease);
 }
-/* O input cobre a foto toda e fica invisível: clique, arraste (mouse e toque) e setas funcionam nativamente. */
+/* O input cobre a foto toda e fica invisível: clique, arraste (mouse e toque) e setas funcionam nativamente.
+   Ele ultrapassa 22 px de cada lado (o quadro recorta) para que o centro do polegar de 44 px, que
+   percorre largura menos 44 px, acompanhe exatamente a alça visível de 0% a 100%. */
 .comp-range {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: -22px;
   z-index: 6;
-  width: 100%;
+  width: calc(100% + 44px);
   height: 100%;
   margin: 0;
   padding: 0;
@@ -152,13 +155,13 @@
 .comp-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 2px;
+  width: 44px;
   height: 100%;
   background: transparent;
   border: 0;
 }
 .comp-range::-moz-range-thumb {
-  width: 2px;
+  width: 44px;
   height: 100%;
   background: transparent;
   border: 0;

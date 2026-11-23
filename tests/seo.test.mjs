@@ -59,7 +59,7 @@ function meta(html, attr, nome) {
 
 test('dist/index.html tem og, canonical absolutos e sem noindex', { skip: distSkip }, () => {
   const html = readFileSync(distIndex, 'utf8');
-  assert.ok(meta(html, 'property', 'og:url').startsWith(SITE_URL));
+  assert.equal(meta(html, 'property', 'og:url'), SITE_URL + '/');
   assert.equal(meta(html, 'property', 'og:title'), 'Ana & Lucas Odontologia');
   const imagem = meta(html, 'property', 'og:image');
   assert.ok(imagem.startsWith(SITE_URL));
@@ -73,7 +73,7 @@ test('dist/index.html tem og, canonical absolutos e sem noindex', { skip: distSk
   assert.equal(meta(html, 'name', 'theme-color'), '#F6FBFA');
   const canonical = html.match(/<link[^>]*rel="canonical"[^>]*>/);
   assert.ok(canonical, 'canonical ausente');
-  assert.ok(canonical[0].match(/href="([^"]*)"/)[1].startsWith(SITE_URL));
+  assert.equal(canonical[0].match(/href="([^"]*)"/)[1], SITE_URL + '/');
   assert.ok(!/noindex/i.test(html));
   assert.match(html, /<html lang="pt-BR"/);
   assert.match(html, /<title[^>]*>Ana &amp; Lucas Odontologia[^<]*<\/title>/);
