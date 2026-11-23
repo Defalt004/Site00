@@ -136,7 +136,8 @@ export default function Tratamentos() {
     className: `ico-${t.id}`,
     onClick: () => abrir(t.id),
   }));
-  const comWebgl = tier === 'completo' && perto && !perdeu;
+  // Com o cartão aberto o WebGL é desmontado (o cartão fica sobre a grade e o canvas não precisa continuar rodando).
+  const comWebgl = tier === 'completo' && perto && !perdeu && aberto === null;
   const item = tratamentos.find((t) => t.id === aberto);
 
   return (

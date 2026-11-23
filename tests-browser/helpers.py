@@ -5,6 +5,9 @@ import sys
 
 BASE = os.environ.get("CLINICA_TEST_URL", "http://127.0.0.1:4190").rstrip("/") + "/"
 ARGS = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
+# WebGL por software: o primeiro quadro (compilação do shader) pode travar a página por dezenas de segundos.
+# Passe LONGO como `timeout=` só nas esperas de páginas com WebGL; o resto usa o padrão do Playwright (30 s).
+LONGO = 90000
 _falhas = []
 
 
@@ -17,8 +20,6 @@ def page_at(browser, width, query="", **context_options):
     opcoes.update(context_options)
     context = browser.new_context(**opcoes)
     page = context.new_page()
-    # WebGL por software: o primeiro quadro do GlassIcons (compilação do shader) pode travar a página por dezenas de segundos
-    page.set_default_timeout(90000)
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto(BASE + query, wait_until="load")

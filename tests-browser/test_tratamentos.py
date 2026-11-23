@@ -8,7 +8,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -P não inclui a pasta do script
 from playwright.sync_api import sync_playwright
-from helpers import ARGS, check, finish, page_at
+from helpers import ARGS, LONGO, check, finish, page_at
 from test_nav import assentou
 
 ICONE = "#tratamentos [data-glass-icon]"
@@ -25,9 +25,9 @@ def ler_tratamentos():
 TRATAMENTOS = ler_tratamentos()
 
 
-def aguarda_icones(page):
+def aguarda_icones(page, timeout=None):
     n = len(TRATAMENTOS)
-    page.wait_for_function("(n) => document.querySelectorAll('#tratamentos [data-glass-icon]').length === n", arg=n)
+    page.wait_for_function("(n) => document.querySelectorAll('#tratamentos [data-glass-icon]').length === n", arg=n, timeout=timeout)
 
 
 def test_icones_e_nomes(browser):
@@ -109,19 +109,35 @@ def test_ancora(browser):
 
 def test_completo_carrega_e_descarrega(browser):
     context, page, errors = page_at(browser, 1440, "?tier=completo")
-    page.wait_for_function("() => document.documentElement.dataset.tier === 'completo'")
+    page.wait_for_function("() => document.documentElement.dataset.tier === 'completo'", timeout=LONGO)
     page.evaluate("() => document.documentElement.scrollTo(0, document.documentElement.scrollHeight)")
-    page.wait_for_function("() => window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2")
+    page.wait_for_function("() => window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2", timeout=LONGO)
     check("longe da seção (no fim da página): sem canvas", page.locator("#tratamentos canvas").count() == 0)
     page.evaluate("() => document.getElementById('tratamentos').scrollIntoView()")
-    page.wait_for_function("() => document.querySelectorAll('#tratamentos canvas').length === 1", timeout=60000)
+    page.wait_for_function("() => document.querySelectorAll('#tratamentos canvas').length === 1", timeout=LONGO)
     check("perto da seção: GlassIcons monta o canvas", True)
-    aguarda_icones(page)
+    aguarda_icones(page, timeout=LONGO)
     page.evaluate("() => document.documentElement.scrollTo(0, document.documentElement.scrollHeight)")
-    page.wait_for_function("() => document.querySelectorAll('#tratamentos canvas').length === 0", timeout=60000)
+    page.wait_for_function("() => document.querySelectorAll('#tratamentos canvas').length === 0", timeout=LONGO)
     check("longe de novo: canvas desmontado", True)
     larguras = page.eval_on_selector_all(ICONE, "els => els.map(e => e.getBoundingClientRect().width)")
     check("longe: os ícones (CSS) continuam no lugar", all(w > 0 for w in larguras) and len(larguras) == len(TRATAMENTOS))
+    check("sem pageerror", not errors, str(errors))
+    context.close()
+
+
+def test_cartao_aberto_desmonta_gl(browser):
+    context, page, errors = page_at(browser, 1440, "?tier=completo")
+    page.wait_for_function("() => document.documentElement.dataset.tier === 'completo'", timeout=LONGO)
+    page.evaluate("() => document.getElementById('tratamentos').scrollIntoView()")
+    page.wait_for_function("() => document.querySelectorAll('#tratamentos canvas').length === 1", timeout=LONGO)
+    page.locator(ICONE).nth(2).click(timeout=LONGO)
+    page.locator("#tratamentos [role=dialog]").wait_for(state="visible", timeout=LONGO)
+    page.wait_for_function("() => document.querySelectorAll('#tratamentos canvas').length === 0", timeout=LONGO)
+    check("cartão aberto: o canvas do GlassIcons é desmontado", True)
+    page.keyboard.press("Escape")
+    page.wait_for_function("() => document.querySelectorAll('#tratamentos canvas').length === 1", timeout=LONGO)
+    check("cartão fechado: o canvas volta", True)
     check("sem pageerror", not errors, str(errors))
     context.close()
 
@@ -135,5 +151,6 @@ if __name__ == "__main__":
         test_leve_sem_canvas(browser)
         test_ancora(browser)
         test_completo_carrega_e_descarrega(browser)
+        test_cartao_aberto_desmonta_gl(browser)
         browser.close()
     finish()
