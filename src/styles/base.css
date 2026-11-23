@@ -179,6 +179,7 @@ html[data-tier='completo'] .fundo-grupo {
 
 /* Seções provisórias (as seções reais entram nas tarefas seguintes) */
 .secao {
+  scroll-margin-top: 0; /* o padding-top de 120px já deixa o h2 abaixo do topo; margem positiva empurraria o h2 para baixo */
   min-height: 80vh;
   padding: 120px 20px 48px;
   max-width: 1120px;
@@ -195,5 +196,8 @@ html[data-tier='completo'] .fundo-grupo {
   }
   .fundo {
     transition: none;
+  }
+  html[data-tier] .fundo-grupo {
+    animation: none;
   }
 }

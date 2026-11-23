@@ -248,6 +248,11 @@ html[data-tier='estatico'] .brilho::after {
   .menu-toggle span {
     transition: none;
   }
+  .brilho::after,
+  .brilho-ativo::after {
+    display: none;
+    animation: none;
+  }
 }
 
 .menu-fundo .vidro {

@@ -68,7 +68,7 @@ export default function Header() {
     const alvo = document.getElementById(id);
     if (!alvo) return;
     e.preventDefault();
-    setAberto(false);
+    fechar(aberto);
     scrollTo(alvo);
     history.replaceState(null, '', `#${id}`);
   };
@@ -101,7 +101,7 @@ export default function Header() {
               <div className="vidro" />
             )}
           </div>
-          <a className="menu-marca" href="#topo" onClick={(e) => { e.preventDefault(); setAberto(false); scrollTo(0); history.replaceState(null, '', location.pathname + location.search); }}>
+          <a className="menu-marca" href="#topo" onClick={(e) => { e.preventDefault(); fechar(aberto); scrollTo(0); history.replaceState(null, '', location.pathname + location.search); }}>
             <span className="menu-marca-sinal" aria-hidden="true" />
             Ana &amp; Lucas
           </a>

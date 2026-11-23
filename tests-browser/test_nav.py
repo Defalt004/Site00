@@ -97,6 +97,18 @@ def test_menu_celular(browser):
     context.close()
 
 
+def test_foco_apos_link_no_menu(browser):
+    context, page, errors = page_at(browser, 390, "?tier=leve")
+    page.locator(".menu-toggle").click()
+    page.wait_for_function("() => document.querySelector('.menu-toggle').getAttribute('aria-expanded') === 'true'")
+    page.wait_for_function("() => document.querySelector('header a[href=\"#equipe\"]').checkVisibility({visibilityProperty:true})")
+    page.locator('header a[href="#equipe"]').click()
+    page.wait_for_function("() => document.querySelector('.menu-toggle').getAttribute('aria-expanded') === 'false'")
+    check("celular: link do menu aberto fecha e devolve o foco ao botão",
+          page.evaluate("() => document.activeElement === document.querySelector('.menu-toggle')"))
+    context.close()
+
+
 def test_agendar(browser):
     context, page, errors = page_at(browser, 1440)
     href = page.locator("header a.botao").first.get_attribute("href")
@@ -110,6 +122,7 @@ if __name__ == "__main__":
         test_ancoras(browser)
         test_hash_sem_opacidade(browser)
         test_menu_celular(browser)
+        test_foco_apos_link_no_menu(browser)
         test_agendar(browser)
         browser.close()
     finish()
