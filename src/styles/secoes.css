@@ -418,7 +418,7 @@ html[data-tier='estatico'] .cl-foto figure:hover img {
   .cl-foto figure:hover img {
     transform: none;
   }
-  .mapa-halo {
+  html[data-tier] .mapa-halo {
     animation: none;
   }
 }
