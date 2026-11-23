@@ -35,7 +35,7 @@
 
 ---
 
-### Tarefa 1: Base do projeto e kit de verificação
+### Task 1: Base do projeto e kit de verificação
 
 **Arquivos:**
 - Criar: `package.json`, `next.config.mjs`, `jsconfig.json`, `.gitignore` (`node_modules/`, `dist/`, `.next/`, `.superpowers/`, `__pycache__/`), `pages/_app.jsx`, `pages/_document.jsx`, `pages/index.jsx`, `pages/404.jsx`, `src/Clinica.jsx`, `src/config/site.js`
@@ -52,7 +52,7 @@
 - [ ] **Passo 5:** `test_smoke.py` abre 1440 e 390 px sem erros de página; `python -I tests-browser/run_all.py` passa contra `npm run fresh`.
 - [ ] **Passo 6:** commit `chore: base do site da clínica e kit de verificação`.
 
-### Tarefa 2: Lógica pura (WhatsApp, níveis, escala de cor, conteúdo)
+### Task 2: Lógica pura (WhatsApp, níveis, escala de cor, conteúdo)
 
 **Arquivos:**
 - Criar: `src/lib/whatsapp.js`, `src/lib/tier.js`, `src/lib/shades.js`, `src/content.js`
@@ -76,7 +76,7 @@
 - [ ] **Passo 4:** `npm test` passa.
 - [ ] **Passo 5:** commit `feat: lógica de WhatsApp, níveis, escala de cor e conteúdo`.
 
-### Tarefa 3: Sistema visual, vidro, fundo, rolagem e menu
+### Task 3: Sistema visual, vidro, fundo, rolagem e menu
 
 **Arquivos:**
 - Criar: `src/styles/tokens.css`, `src/styles/base.css`, `src/styles/glass.css` (classe `.vidro` e o reflexo `.brilho`), `src/components/reactbits/GlassSurface.jsx` e `.css` (cópia JS + CSS do React Bits com cabeçalho de origem e licença), `LICENSES/react-bits.md`, `src/components/Fundo.jsx`, `src/components/Header.jsx`, `src/components/Botao.jsx`, `src/lib/motion.js`, `src/lib/useTier.js`, `src/lib/useBrilho.js`
@@ -98,7 +98,7 @@
 - [ ] **Passo 4:** `npm run build`, `npm run fresh`, rodar os dois testes até passarem. Capturar com `shot.py` o menu e o fundo em 1440 e 390 px e **olhar as imagens**.
 - [ ] **Passo 5:** commit `feat: sistema visual em vidro, fundo, rolagem e menu`.
 
-### Tarefa 4: Hero com o momento "brilho do sorriso"
+### Task 4: Hero com o momento "brilho do sorriso"
 
 **Arquivos:**
 - Criar: `src/sections/Hero.jsx`, `src/styles/hero.css`
@@ -112,7 +112,7 @@
 - [ ] **Passo 3:** build, fresh, teste passa. Capturas da entrada em 1440 e 390 px, olhando as imagens.
 - [ ] **Passo 4:** commit `feat: hero com a entrada do brilho do sorriso`.
 
-### Tarefa 5: Tratamentos com Glass Icons
+### Task 5: Tratamentos com Glass Icons
 
 **Arquivos:**
 - Criar: `src/components/reactbits/GlassIcons.jsx` e `.css` (cópia JS + CSS), `src/sections/Tratamentos.jsx`, `src/components/TratamentoCard.jsx`, `src/styles/tratamentos.css`
@@ -127,7 +127,7 @@
 - [ ] **Passo 3:** build, fresh, testes passam, capturas conferidas.
 - [ ] **Passo 4:** commit `feat: tratamentos com ícones de vidro`.
 
-### Tarefa 6: Antes e depois do clareamento
+### Task 6: Antes e depois do clareamento
 
 **Arquivos:**
 - Criar: `src/sections/Clareamento.jsx`, `src/components/ComparadorSorriso.jsx`, `src/styles/clareamento.css`, `public/fotos/sorriso.webp` (+ tamanhos do `srcset`), `public/fotos/sorriso-mascara.png` (máscara dos dentes em alfa, do mesmo tamanho)
@@ -149,7 +149,7 @@
 - [ ] **Passo 4:** build, fresh, teste passa. Capturas do comparador em 3 posições e com 2 tons, olhando se o tom parece natural.
 - [ ] **Passo 5:** commit `feat: antes e depois do clareamento com escala de cor`.
 
-### Tarefa 7: Equipe com Reflective Card
+### Task 7: Equipe com Reflective Card
 
 **Arquivos:**
 - Criar: `src/components/reactbits/ReflectiveCard.jsx` e `.css` (cópia JS + CSS; **remover o import do Hugeicons** e usar SVG próprio, para não adicionar dependência), `src/sections/Equipe.jsx`, `src/components/CrachaCss.jsx` (versão sem WebGL), `src/styles/equipe.css`, `public/video/reflexo.mp4` (loop de luz suave, ≤ 600 KB, ≤ 6 s, sem áudio, gerado por nós com ffmpeg ou canvas), `scripts/gen-reflexo.mjs` ou `.py`
@@ -169,7 +169,7 @@
 - [ ] **Passo 4:** build, fresh, testes passam, capturas conferidas.
 - [ ] **Passo 5:** commit `feat: equipe com crachás refletivos`.
 
-### Tarefa 8: Clínica, Dúvidas, Contato, rodapé e WhatsApp flutuante
+### Task 8: Clínica, Dúvidas, Contato, rodapé e WhatsApp flutuante
 
 **Arquivos:**
 - Criar: `src/sections/Clinica.jsx`, `src/sections/Duvidas.jsx`, `src/sections/Contato.jsx`, `src/components/Footer.jsx`, `src/components/WhatsFloat.jsx`, `src/components/MapaIlustrado.jsx` (SVG), `src/styles/secoes.css`, `public/fotos/*.webp` (4 a 6 fotos), `scripts/tratar-fotos.py` (corte, tom frio e menta igual para todas, WebP em 640/1280/1920)
@@ -191,7 +191,7 @@
 
 > As Tarefas 5, 7 e 8 não dependem umas das outras e podem ir para agentes em paralelo, com os arquivos de cada uma definidos acima, **sem build e sem commit** (o `dist/` é compartilhado). O agente principal integra, compila, testa e commita. A Tarefa 6 fica com o agente principal, porque depende de olhar a imagem.
 
-### Tarefa 9: SEO, compartilhamento e segurança
+### Task 9: SEO, compartilhamento e segurança
 
 **Arquivos:**
 - Criar: `src/lib/csp.js`, `scripts/gen-vercel.mjs`, `scripts/gen-seo.mjs` (gera `public/robots.txt` e `public/sitemap.xml` a partir de `SITE_URL`), `scripts/gen-share.py` (captura o hero em 1200×630 para `public/share.jpg`), `public/favicon.svg`
@@ -206,7 +206,7 @@
 - [ ] **Passo 3:** `npm test` e `test_csp.py` passam.
 - [ ] **Passo 4:** commit `feat: SEO, compartilhamento e cabeçalhos de segurança`.
 
-### Tarefa 10: Movimento por nível, prévia no Docker e revisão final
+### Task 10: Movimento por nível, prévia no Docker e revisão final
 
 **Arquivos:**
 - Criar: `tests-browser/test_motion.py`, `CLAUDE.md`, `CONTINUIDADE.md`, `README.md` (origem e licença do React Bits, como rodar, testar e subir o Docker)
