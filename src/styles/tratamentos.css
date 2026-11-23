@@ -1,0 +1,156 @@
+/* Tratamentos: ícones de vidro (GlassIcons em WebGL ou a versão CSS) e o cartão de vidro. */
+.tratamentos {
+  min-height: 0;
+  padding-bottom: 96px;
+}
+.trat-intro {
+  margin: 14px 0 0;
+  max-width: 46ch;
+  font-size: 17px;
+  opacity: 0.8;
+}
+.trat-grade {
+  margin-top: 56px;
+  padding-bottom: 8px;
+}
+
+/* Legenda sempre visível e quebrando em até duas linhas sob cada ícone */
+.tratamentos .glass-icon-label {
+  width: calc(var(--glass-icons-size) + var(--glass-icons-gap) - 6px);
+  text-align: center;
+  white-space: normal;
+  font-size: 14px;
+  font-weight: 700;
+  text-wrap: balance;
+}
+.tratamentos .glass-icon:focus-visible .glass-icon-face {
+  outline-color: var(--menta-forte);
+}
+
+/* Versão CSS: placa inclinada atrás do vidro, como no mockup. Sobe no hover e afunda no toque. */
+.glass-icons--css .glass-icon-plate {
+  transition: transform 0.35s var(--ease);
+}
+.glass-icons--css .glass-icon-glass,
+.glass-icons--css .glass-icon-face {
+  transition: transform 0.35s var(--ease);
+}
+.glass-icons--css .glass-icon-glass {
+  -webkit-backdrop-filter: blur(10px) saturate(1.5);
+  backdrop-filter: blur(10px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.25),
+    0 12px 24px -14px var(--glass-icons-drop);
+}
+.glass-icon-brilho {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.18) 60%, rgba(255, 255, 255, 0) 78%);
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .glass-icons--css .glass-icon:hover .glass-icon-glass,
+  .glass-icons--css .glass-icon:hover .glass-icon-face {
+    transform: translateY(-4px);
+  }
+  .glass-icons--css .glass-icon:hover .glass-icon-plate {
+    transform: rotate(calc(var(--glass-icons-tilt) + 7deg)) translate(3px, -2px);
+  }
+}
+.glass-icons--css .glass-icon:active .glass-icon-glass,
+.glass-icons--css .glass-icon:active .glass-icon-face {
+  transform: scale(0.94);
+}
+
+/* Cartão de vidro */
+.trat-cena {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(15, 43, 42, 0.3);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  animation: trat-cena-entra var(--t-medio) ease both;
+}
+.trat-cartao {
+  width: min(100%, 440px);
+  padding: 30px 28px 26px;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.92);
+  animation: trat-cartao-entra 0.45s var(--ease) both;
+}
+.trat-cartao-selo {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--cor) 62%, #fff), var(--cor));
+  color: var(--tinta);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.trat-cartao-selo svg {
+  width: 28px;
+  height: 28px;
+}
+.trat-cartao-nome {
+  margin-top: 18px;
+  font-size: 28px;
+}
+.trat-cartao-resumo {
+  margin: 10px 0 0;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.trat-cartao-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+@keyframes trat-cena-entra {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes trat-cartao-entra {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+}
+
+@media (max-width: 699px) {
+  .trat-grade {
+    margin-top: 40px;
+  }
+  .tratamentos .glass-icon-label {
+    font-size: 13px;
+  }
+  .trat-cena {
+    align-items: end;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trat-cena,
+  .trat-cartao {
+    animation: none;
+  }
+  .glass-icons--css .glass-icon-plate,
+  .glass-icons--css .glass-icon-glass,
+  .glass-icons--css .glass-icon-face {
+    transition: none;
+  }
+}
+html[data-tier='estatico'] .trat-cena,
+html[data-tier='estatico'] .trat-cartao {
+  animation: none;
+}

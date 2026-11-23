@@ -17,6 +17,8 @@ def page_at(browser, width, query="", **context_options):
     opcoes.update(context_options)
     context = browser.new_context(**opcoes)
     page = context.new_page()
+    # WebGL por software: o primeiro quadro do GlassIcons (compilação do shader) pode travar a página por dezenas de segundos
+    page.set_default_timeout(90000)
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto(BASE + query, wait_until="load")
