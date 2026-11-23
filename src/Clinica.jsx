@@ -1,5 +1,6 @@
 import Fundo from './components/Fundo';
 import Header from './components/Header';
+import Hero from './sections/Hero';
 
 // Seções provisórias: as reais entram nas Tarefas 4 a 9 e substituem cada uma destas.
 const SECOES = [
@@ -17,9 +18,7 @@ export default function Clinica() {
       <Fundo />
       <Header />
       <main id="topo">
-        <section className="secao" data-fundo="menta">
-          <h1>Ana &amp; Lucas Odontologia</h1>
-        </section>
+        <Hero />
         {SECOES.map(([id, fundo, titulo]) => (
           <section key={id} id={id} data-fundo={fundo} className="secao">
             <h2>{titulo}</h2>

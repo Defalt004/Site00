@@ -3,6 +3,7 @@ import '../src/styles/tokens.css';
 import '../src/styles/base.css';
 import '../src/components/reactbits/GlassSurface.css';
 import '../src/styles/glass.css';
+import '../src/styles/hero.css';
 import { useEffect } from 'react';
 import { startLenis } from '../src/lib/motion';
 import { useTier } from '../src/lib/useTier';
