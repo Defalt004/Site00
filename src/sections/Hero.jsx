@@ -8,7 +8,7 @@ import Botao from '../components/Botao';
 const ana = equipe.find((p) => p.id === 'ana');
 
 // O slogan sobe em cascata, uma linha por trecho (quebra na vírgula).
-const LINHAS = clinica.slogan.split(/(?<=,)\s+/);
+const LINHAS = clinica.slogan.split(', ').map((t, i, a) => (i < a.length - 1 ? `${t},` : t));
 
 // Hero: título, subtítulo, dois botões e a prévia do crachá da Dra. Ana (CSS puro; o crachá
 // refletivo de verdade é da seção Equipe). data-estado: 'entrada' enquanto a animação roda,

@@ -6,7 +6,7 @@ from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -P não inclui a pasta do script
 from playwright.sync_api import sync_playwright
-from helpers import ARGS, check, finish, page_at
+from helpers import ARGS, BASE, check, finish, page_at
 from test_nav import assentou
 
 SLOGAN = "Cuidado de verdade para o seu sorriso, sem pressa e sem susto."
@@ -58,6 +58,30 @@ def test_estado_completo(browser):
     context.close()
 
 
+def test_entrada_real(browser):
+    """A entrada de verdade: começa em 'entrada', o reflexo anima (hero-varre) e o fim vem do animationend."""
+    context = browser.new_context(viewport={"width": 1440, "height": 900})
+    context.add_init_script(
+        "window.__fins = []; document.addEventListener('animationend', e => window.__fins.push(e.animationName), true);"
+    )
+    page = context.new_page()
+    page.goto(BASE + "?tier=completo", wait_until="commit")
+    page.wait_for_function(
+        "() => document.querySelector('[data-brilho-hero]') && document.querySelector('[data-brilho-hero]').dataset.estado === 'entrada'",
+        timeout=60000,
+    )
+    page.wait_for_function("() => document.documentElement.dataset.tier === 'completo'", timeout=60000)
+    anim = page.evaluate(
+        "() => getComputedStyle(document.querySelector('.hero-reflexo')).animationName + '/' + getComputedStyle(document.querySelector('.hero-reflexo')).display"
+    )
+    estado_cedo = estado(page)
+    check("completo: começa em 'entrada' com o reflexo animando (hero-varre)", estado_cedo == "entrada" and anim == "hero-varre/block", f"{estado_cedo} {anim}")
+    page.wait_for_function("() => document.querySelector('[data-brilho-hero]').dataset.estado === 'feito'", timeout=60000)
+    fins = page.evaluate("() => window.__fins")
+    check("completo: o fim veio do animationend do reflexo (não da reserva de 4 s)", "hero-varre" in fins, str(fins))
+    context.close()
+
+
 def test_estado_estatico(browser):
     context, page, errors = page_at(browser, 1440, "?tier=estatico")
     page.wait_for_function("() => document.documentElement.dataset.tier === 'estatico'")
@@ -92,6 +116,18 @@ def test_movimento_reduzido(browser):
     sweep = page.evaluate("() => getComputedStyle(document.querySelector('.hero-reflexo')).display")
     check("reduce + tier=completo: fundo sem deriva", deriva == "none", deriva)
     check("reduce + tier=completo: reflexo largo escondido", sweep == "none", sweep)
+    # .brilho fora de .topo e .hero (onde hero.css já esconde): só o bloco reduced-motion do glass.css o desliga
+    r = page.evaluate(
+        """() => {
+            const el = document.createElement('div');
+            el.className = 'brilho brilho-ativo';
+            el.style.cssText = 'width:80px;height:40px';
+            document.querySelector('main').appendChild(el);
+            const cs = getComputedStyle(el, '::after');
+            return { display: cs.display, anim: cs.animationName };
+        }"""
+    )
+    check("reduce + tier=completo: .brilho-ativo fora do menu/hero sem varredura", r["display"] == "none" and r["anim"] == "none", str(r))
     context.close()
 
 
@@ -123,6 +159,7 @@ if __name__ == "__main__":
         test_conteudo(browser)
         test_secundario_rola(browser)
         test_estado_completo(browser)
+        test_entrada_real(browser)
         test_estado_estatico(browser)
         test_movimento_reduzido(browser)
         test_celular_sem_estouro(browser)
