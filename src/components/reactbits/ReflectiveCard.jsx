@@ -587,7 +587,6 @@ const ReflectiveCard = ({
   children,
   theme = 'dark',
   videoSrc,
-  webcam: _webcam = false, // aceita e ignorada: sem acesso à câmera
   tint = '#ffffff',
   metalness = 1,
   roughness = 0.3,

@@ -91,9 +91,10 @@ def test_menu_celular(browser):
             const atual = p.top + ':' + p.bottom;
             const estavel = window.__menuPos === atual;
             window.__menuPos = atual;
-            return estavel;
+            return estavel && document.querySelector('.menu-links').getAnimations().length === 0;
         }"""
     )
+    page.evaluate("() => { delete window.__menuPos; }")
     caixas = page.evaluate(
         """() => ({ painel: document.querySelector('.menu-links').getBoundingClientRect().bottom,
                     pilula: document.querySelector('.menu-barra').getBoundingClientRect().top })"""

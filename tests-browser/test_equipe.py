@@ -127,24 +127,27 @@ def test_resize(browser):
     check("sem pageerror", not errors, str(errors))
     context.close()
 
-    # tela de alta densidade: o canvas usa min(devicePixelRatio, 2) (o ReflectiveCard limita a escala em 2)
-    context, page, errors = page_at(browser, 1440, "?tier=completo", device_scale_factor=2)
-    page.wait_for_function("() => document.documentElement.dataset.tier === 'completo'", timeout=LONGO)
-    page.evaluate("() => document.getElementById('equipe').scrollIntoView()")
-    page.wait_for_function("() => document.querySelectorAll('#equipe canvas').length === 2", timeout=LONGO)
-    dpr2 = """() => [...document.querySelectorAll('#equipe [data-cracha]')].map((c) => {
-        const body = c.querySelector('.reflective-card__body');
-        const cv = c.querySelector('canvas');
-        return { cartao: body.offsetWidth, canvas: cv ? cv.width : 0, dpr: window.devicePixelRatio, alvo: Math.round(body.offsetWidth * Math.min(window.devicePixelRatio, 2)) };
-    })"""
-    page.wait_for_function(
-        "() => [...document.querySelectorAll('#equipe [data-cracha]')].every((c) => { const b = c.querySelector('.reflective-card__body'); const cv = c.querySelector('canvas'); return !!cv && Math.abs(cv.width - Math.round(b.offsetWidth * Math.min(window.devicePixelRatio, 2))) <= 2; })",
-        timeout=LONGO,
-    )
-    alta = page.evaluate(dpr2)
-    check("1440 @2x: canvas.width = largura do cartão × min(dpr, 2)", all(abs(m["canvas"] - m["alvo"]) <= 2 and m["dpr"] == 2 for m in alta), str(alta))
-    check("sem pageerror (2x)", not errors, str(errors))
-    context.close()
+    # telas de alta densidade: o canvas usa min(devicePixelRatio, 2). Com 3x o limite é o que decide (3x → 2x).
+    for dsf in (2, 3):
+        context, page, errors = page_at(browser, 1440, "?tier=completo", device_scale_factor=dsf)
+        page.wait_for_function("() => document.documentElement.dataset.tier === 'completo'", timeout=LONGO)
+        page.evaluate("() => document.getElementById('equipe').scrollIntoView()")
+        page.wait_for_function("() => document.querySelectorAll('#equipe canvas').length === 2", timeout=LONGO)
+        page.wait_for_function(
+            "() => [...document.querySelectorAll('#equipe [data-cracha]')].every((c) => { const b = c.querySelector('.reflective-card__body'); const cv = c.querySelector('canvas'); return !!cv && Math.abs(cv.width - Math.round(b.offsetWidth * Math.min(window.devicePixelRatio, 2))) <= 2; })",
+            timeout=LONGO,
+        )
+        alta = page.evaluate(
+            """() => [...document.querySelectorAll('#equipe [data-cracha]')].map((c) => {
+                const body = c.querySelector('.reflective-card__body');
+                const cv = c.querySelector('canvas');
+                return { cartao: body.offsetWidth, canvas: cv ? cv.width : 0, dpr: window.devicePixelRatio, alvo: Math.round(body.offsetWidth * 2) };
+            })"""
+        )
+        check(f"1440 @{dsf}x: devicePixelRatio = {dsf}", all(m["dpr"] == dsf for m in alta), str(alta))
+        check(f"1440 @{dsf}x: canvas.width = largura do cartão × 2 (limite do dpr)", all(abs(m["canvas"] - m["alvo"]) <= 2 for m in alta), str(alta))
+        check(f"sem pageerror ({dsf}x)", not errors, str(errors))
+        context.close()
 
 
 def test_ancora(browser):
