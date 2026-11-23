@@ -1,16 +1,14 @@
 import Fundo from './components/Fundo';
 import Header from './components/Header';
+import Footer from './components/Footer';
+import WhatsFloat from './components/WhatsFloat';
 import Hero from './sections/Hero';
 import Tratamentos from './sections/Tratamentos';
 import Clareamento from './sections/Clareamento';
 import Equipe from './sections/Equipe';
-
-// Seções provisórias: as reais entram nas Tarefas 4 a 9 e substituem cada uma destas.
-const SECOES = [
-  ['clinica', 'neutro', 'A clínica'],
-  ['duvidas', 'menta', 'Dúvidas'],
-  ['contato', 'gelo', 'Contato'],
-];
+import AClinica from './sections/Clinica';
+import Duvidas from './sections/Duvidas';
+import Contato from './sections/Contato';
 
 export default function Clinica() {
   return (
@@ -22,12 +20,12 @@ export default function Clinica() {
         <Tratamentos />
         <Clareamento />
         <Equipe />
-        {SECOES.map(([id, fundo, titulo]) => (
-          <section key={id} id={id} data-fundo={fundo} className="secao">
-            <h2>{titulo}</h2>
-          </section>
-        ))}
+        <AClinica />
+        <Duvidas />
+        <Contato />
       </main>
+      <Footer />
+      <WhatsFloat />
     </>
   );
 }

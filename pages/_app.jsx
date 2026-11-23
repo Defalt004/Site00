@@ -9,6 +9,7 @@ import '../src/styles/hero.css';
 import '../src/styles/tratamentos.css';
 import '../src/styles/clareamento.css';
 import '../src/styles/equipe.css';
+import '../src/styles/secoes.css';
 import { useEffect } from 'react';
 import { startLenis } from '../src/lib/motion';
 import { useTier } from '../src/lib/useTier';
