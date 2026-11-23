@@ -12,6 +12,7 @@ const types = {
   '.xml': 'application/xml; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
   '.jpg': 'image/jpeg',
+  '.mp4': 'video/mp4',
   '.png': 'image/png',
   '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
@@ -90,15 +91,31 @@ const server = createServer((request, response) => {
   }
 
   response.setHeader('Content-Type', types[record.kind]);
-  response.setHeader('Content-Length', record.size);
+  // Vídeo precisa de Range (o navegador reposiciona o laço do reflexo)
+  let faixa = null;
+  if (file && record.kind === '.mp4') {
+    response.setHeader('Accept-Ranges', 'bytes');
+    const m = /^bytes=(\d*)-(\d*)$/.exec(request.headers.range ?? '');
+    if (m && (m[1] || m[2])) {
+      const inicio = m[1] ? Number(m[1]) : Math.max(0, record.size - Number(m[2]));
+      const fim = m[1] && m[2] ? Math.min(Number(m[2]), record.size - 1) : record.size - 1;
+      if (inicio > fim || inicio >= record.size) {
+        response.writeHead(416, { 'Content-Range': `bytes */${record.size}` }).end();
+        return;
+      }
+      faixa = { start: inicio, end: fim };
+    }
+  }
+  response.setHeader('Content-Length', faixa ? faixa.end - faixa.start + 1 : record.size);
+  if (faixa) response.setHeader('Content-Range', `bytes ${faixa.start}-${faixa.end}/${record.size}`);
   response.setHeader('Cache-Control', file && url.startsWith('/_next/static/') ? 'public, max-age=31536000, immutable' : 'no-cache');
   if (record.csp) response.setHeader('Content-Security-Policy', record.csp);
-  response.writeHead(file ? 200 : 404);
+  response.writeHead(faixa ? 206 : file ? 200 : 404);
   if (request.method === 'HEAD') {
     response.end();
     return;
   }
-  const stream = createReadStream(record.path);
+  const stream = createReadStream(record.path, faixa ?? undefined);
   stream.on('error', () => response.destroy());
   response.on('close', () => stream.destroy());
   stream.pipe(response);

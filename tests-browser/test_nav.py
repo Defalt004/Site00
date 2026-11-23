@@ -4,7 +4,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -P não inclui a pasta do script
 from playwright.sync_api import sync_playwright
-from helpers import ARGS, BASE, check, finish, page_at
+from helpers import ARGS, BASE, LONGO, check, finish, page_at
 
 IDS = ["tratamentos", "clareamento", "equipe", "clinica", "duvidas", "contato"]
 
@@ -17,7 +17,11 @@ def assentou(page, sel, limite_s=60):
     fim = time.time() + limite_s
     anterior, desde = None, time.time()
     while time.time() < fim:
-        topo = page.evaluate("(sel) => document.querySelector(sel).getBoundingClientRect().top", sel)
+        # dois quadros de animação antes de medir: se o WebGL travar a página (compilação do shader), a medida espera
+        topo = page.evaluate(
+            "(sel) => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(document.querySelector(sel).getBoundingClientRect().top))))",
+            sel,
+        )
         agora = time.time()
         if anterior is None or abs(topo - anterior) >= 0.3:
             anterior, desde = topo, agora
@@ -36,10 +40,10 @@ def abrir_menu_se_celular(page, largura):
 def test_ancoras(browser):
     for largura in (1440, 390):
         context, page, errors = page_at(browser, largura, "?tier=completo")
-        page.wait_for_function("() => document.documentElement.dataset.tier === 'completo'")
+        page.wait_for_function("() => document.documentElement.dataset.tier === 'completo'", timeout=LONGO)
         for i in IDS:
             abrir_menu_se_celular(page, largura)
-            page.locator(f'header a[href="#{i}"]').click()
+            page.locator(f'header a[href="#{i}"]').click(timeout=LONGO)
             topo = assentou(page, f"#{i} h2")
             check(f"{largura}px: #{i} h2 entre 0 e 140 px (topo={topo:.0f})", 0 <= topo <= 140)
         check(f"{largura}px: sem pageerror", not errors, str(errors))
@@ -49,15 +53,20 @@ def test_ancoras(browser):
 def test_hash_sem_opacidade(browser):
     for largura in (1440, 390):
         context, page, errors = page_at(browser, largura, "?tier=completo#equipe")
-        page.wait_for_function("() => document.documentElement.dataset.tier === 'completo'")
+        page.wait_for_function("() => document.documentElement.dataset.tier === 'completo'", timeout=LONGO)
         page.evaluate("() => document.fonts.ready.then(() => true)")
         page.wait_for_function(
-            """() => { const t = document.querySelector('#equipe h2').getBoundingClientRect().top; return t >= 0 && t < 200; }"""
+            """() => { const t = document.querySelector('#equipe h2').getBoundingClientRect().top; return t >= 0 && t < 200; }""",
+            timeout=LONGO,
         )
-        parciais = page.evaluate(
-            """() => [...document.querySelectorAll('#equipe, #equipe *')]
-                .filter(e => parseFloat(getComputedStyle(e).opacity) < 1).map(e => e.tagName + '.' + e.className)"""
-        )
+        # <video> do ReflectiveCard são auxiliares invisíveis por desenho; a entrada do crachá (intro) leva ~1,4 s
+        parciais_js = """() => [...document.querySelectorAll('#equipe, #equipe *')]
+                .filter(e => e.tagName !== 'VIDEO' && parseFloat(getComputedStyle(e).opacity) < 1).map(e => e.tagName + '.' + e.className)"""
+        try:
+            page.wait_for_function("() => (" + parciais_js + ")().length === 0", timeout=LONGO)
+        except Exception:
+            pass  # o check abaixo mostra o que ficou parcial
+        parciais = page.evaluate(parciais_js)
         check(f"{largura}px: recarregar em #equipe sem opacity<1", not parciais, str(parciais))
         context.close()
 
