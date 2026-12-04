@@ -52,6 +52,25 @@ docker run --rm -d -p 8090:8080 --name ana-lucas ana-lucas
 
 Abra `http://127.0.0.1:8090`. A imagem compila o site e o serve com nginx (`docker/nginx.conf`), com os mesmos cabeçalhos de segurança do `vercel.json`.
 
+## Como abrir no Windows
+
+Dê dois cliques em `Abrir Ana e Lucas.cmd`. O arquivo faz tudo sozinho:
+
+1. confere se o Node.js 22 está instalado;
+2. instala as dependências (`npm ci`) se a pasta `node_modules` não existir;
+3. compila o site (`npm run build`) se a pasta `dist/` não existir;
+4. sobe o servidor (`npm start`) e abre o navegador em `http://127.0.0.1:4190`.
+
+Se a prévia já estiver rodando, ele só abre o navegador. Para recompilar depois de mudar o código, apague a pasta `dist/` ou rode `npm run build`. Se algo falhar, a janela mostra a mensagem em português e espera uma tecla antes de fechar.
+
+## Como encerrar
+
+Feche a janela do prompt que o `Abrir Ana e Lucas.cmd` abriu, ou clique nela e pressione `Ctrl+C`. O servidor para e a porta 4190 fica livre. Fechar só a aba do navegador não encerra o servidor.
+
+## CI
+
+O workflow `.github/workflows/ci.yml` roda no GitHub Actions a cada push na `main` e em todo pull request: `npm ci`, `npm run build` e `npm test`, com Node 22 e cache do npm. O build vem antes dos testes porque parte deles confere os arquivos gerados pelo prebuild e o `dist/`. As ações estão fixadas por SHA de commit, o workflow só tem permissão de leitura (`contents: read`) e não usa segredos nem faz deploy. Os testes de navegador (Playwright) não rodam no CI; rode-os localmente.
+
 ## Testes
 
 ```bash
